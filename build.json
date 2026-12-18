@@ -1,0 +1,21 @@
+{
+  "AppName": "Ringtone Maker",
+  "EntryScript": "src\\Ringtone-Maker.ps1",
+  "Icon": "assets\\Ringtone-Maker.ico",
+  "Side": "Home",
+  "Description": "PowerShell/WPF tool for cutting any part of an MP3 into a phone ringtone or alert sound",
+  "RequireAdmin": false,
+  "Release": {
+    "Files": {
+      "Ringtone-Maker.ps1": "src\\Ringtone-Maker.ps1",
+      "New-RingtoneMakerShortcut.ps1": "src\\New-RingtoneMakerShortcut.ps1",
+      "Ringtone Maker.cmd": "release\\Ringtone Maker.cmd",
+      "assets\\Ringtone-Maker.ico": "assets\\Ringtone-Maker.ico",
+      "assets\\Ringtone-Maker.png": "assets\\Ringtone-Maker.png",
+      "README.md": "README.md",
+      "CHANGELOG.md": "CHANGELOG.md",
+      "LICENSE": "LICENSE"
+    },
+    "Shortcut": "New-RingtoneMakerShortcut.ps1"
+  }
+}
