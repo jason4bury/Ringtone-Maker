@@ -492,6 +492,20 @@ namespace RingtoneMaker {
         }
     }
 
+    // Is there a program set to open this kind of file (such as .m4r)?
+    public static class Assoc {
+        [System.Runtime.InteropServices.DllImport("shlwapi.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        static extern uint AssocQueryString(uint flags, uint str, string assoc, string extra, StringBuilder outStr, ref uint outLen);
+        public static string Program(string ext) {
+            uint len = 1024; StringBuilder sb = new StringBuilder(1024);
+            uint hr = AssocQueryString(0x400, 2, ext, null, sb, ref len);   // ASSOCF_INIT_IGNOREUNKNOWN, ASSOCSTR_EXECUTABLE
+            if (hr != 0) return null;
+            string exe = sb.ToString();
+            if (exe.Length == 0 || exe.EndsWith("OpenWith.exe", StringComparison.OrdinalIgnoreCase)) return null;
+            return exe;
+        }
+    }
+
     // The waveform: one column per pixel, mirrored round the middle. With from/to it draws only that
     // part, shaped by the fade in and out so you see what you'll hear.
     public static class Wave {
@@ -577,6 +591,7 @@ function Get-AppSetting {
         Louder       = $false
         LastSong     = ''
         Window       = ''          # where the window was last: left,top,width,height,maximised
+        SizeVersion  = 0           # 2 once the bigger window (1620 x 1080) has been used
     }
     if (Test-Path -LiteralPath $script:SettingsPath) {
         try {
@@ -586,6 +601,7 @@ function Get-AppSetting {
                 switch ($p.Name) {
                     { $_ -in 'FadeIn', 'FadeOut' } { try { $s[$p.Name] = [double]$p.Value } catch { Write-Verbose 'bad number' } }
                     'Louder' { $s[$p.Name] = [bool]$p.Value }
+                    'SizeVersion' { try { $s[$p.Name] = [int]$p.Value } catch { Write-Verbose 'bad number' } }
                     default { $s[$p.Name] = [string]$p.Value }
                 }
             }
@@ -1026,7 +1042,7 @@ $script:Styles = @'
 # ---------------------------------------------------------------------------
 $script:MessageXaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        SizeToContent="Height" Width="520" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        SizeToContent="Height" Width="580" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         FontFamily="Segoe UI" FontSize="14" Background="{Card}" Foreground="{Ink}">
   <Window.Resources>
 STYLES
@@ -1075,7 +1091,7 @@ $script:AboutXaml = @'
   <Window.Resources>
 STYLES
   </Window.Resources>
-  <StackPanel Margin="22" MaxWidth="500">
+  <StackPanel Margin="24" MaxWidth="560">
     <StackPanel Orientation="Horizontal">
       <Image x:Name="AboutLogo" Width="64" Height="64" Margin="0,0,16,0" RenderOptions.BitmapScalingMode="HighQuality"/>
       <StackPanel VerticalAlignment="Center">
@@ -1164,7 +1180,7 @@ Your settings and the list of ringtones you've made are kept on this PC in %APPD
 function Show-Help {
     $x = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="780" Height="740" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Width="880" Height="820" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         FontFamily="Segoe UI" FontSize="13.5" Background="{Card}" Foreground="{Ink}">
   <Window.Resources>
 STYLES
@@ -1231,7 +1247,7 @@ function Update-FFmpeg {
 # ---------------------------------------------------------------------------
 $script:SettingsXaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="680" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Width="760" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         FontFamily="Segoe UI" FontSize="14" Background="{Card}" Foreground="{Ink}">
   <Window.Resources>
 STYLES
@@ -1371,7 +1387,7 @@ function Show-Settings {
 # ---------------------------------------------------------------------------
 $mainXaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="1500" Height="1000" MinWidth="1150" MinHeight="780" WindowStartupLocation="CenterScreen" AllowDrop="True"
+        Width="1620" Height="1080" MinWidth="1240" MinHeight="880" WindowStartupLocation="CenterScreen" AllowDrop="True"
         FontFamily="Segoe UI" FontSize="14" Background="{Page}" Foreground="{Ink}">
   <Window.Resources>
 STYLES
@@ -1436,7 +1452,7 @@ STYLES
     </Border>
 
     <Grid Margin="16">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="400"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="430"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 
       <!-- Left: your songs -->
       <Border Grid.Column="0" Style="{StaticResource Card}" Padding="12">
@@ -1475,7 +1491,7 @@ STYLES
 
       <!-- Right: the editor and the ringtones made -->
       <Grid Grid.Column="2">
-        <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="16"/><RowDefinition Height="250"/></Grid.RowDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="*" MinHeight="520"/><RowDefinition Height="16"/><RowDefinition Height="0.38*" MinHeight="130" MaxHeight="270"/></Grid.RowDefinitions>
 
         <Border Grid.Row="0" Style="{StaticResource Card}" Padding="18,14">
           <DockPanel>
@@ -1572,7 +1588,7 @@ STYLES
 
             <!-- The waveform and its time ruler -->
             <Grid>
-              <Grid.RowDefinitions><RowDefinition Height="*" MinHeight="150"/><RowDefinition Height="22"/></Grid.RowDefinitions>
+              <Grid.RowDefinitions><RowDefinition Height="*" MinHeight="110"/><RowDefinition Height="22"/></Grid.RowDefinitions>
               <Border Grid.Row="0" Background="{Field}" BorderBrush="{Line}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
                 <Grid x:Name="WaveHost" Background="{Field}" Cursor="IBeam" ToolTip="Drag the marks, or drag across the song to pick a part. Click to move the play line; double-click to play from there.">
                   <Canvas x:Name="WaveCanvas" ClipToBounds="True">
@@ -2245,7 +2261,18 @@ function Start-MadePlay($Row) {
     Stop-Play
     Stop-MadePlay
     $script:MadePlaying = $Row
-    $script:MadePlayer.Open((Get-FileUri $Row.Path))
+    $play = $Row.Path
+    if ([IO.Path]::GetExtension($play) -eq '.m4r') {
+        # Windows' player doesn't know the .m4r name (it's an ordinary .m4a inside), so it plays a copy named .m4a.
+        $dir = $script:PlayTemp
+        if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+        $copy = Join-Path $dir ('ringtone-{0}.m4a' -f [guid]::NewGuid().ToString('N').Substring(0, 8))
+        Clear-PlayTemp
+        $script:MadePlayer.Close()
+        Copy-Item -LiteralPath $play -Destination $copy -Force
+        $play = $copy
+    }
+    $script:MadePlayer.Open((Get-FileUri $play))
     $script:MadePlayer.Volume = $script:BaseVolume
     $script:MadePlayer.Play()
     $Row.Playing = $true
@@ -2262,11 +2289,32 @@ function Stop-MadePlay {
 
 function Get-PickedMade { return $script:UI.LstMade.SelectedItem }
 
+$script:PlayTemp = Join-Path ([IO.Path]::GetTempPath()) $script:AppName
+function Clear-PlayTemp {
+    <# Removes the .m4a copies made to play .m4r ringtones (they're only copies; the ringtones aren't touched). #>
+    if (-not (Test-Path -LiteralPath $script:PlayTemp)) { return }
+    Get-ChildItem -LiteralPath $script:PlayTemp -Filter 'ringtone-*.m4a' -File -ErrorAction SilentlyContinue | ForEach-Object {
+        try { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction Stop } catch { Write-Verbose 'still in use' }
+    }
+}
+
 function Open-Made($Row) {
     if (-not $Row) { return }
     Update-MadeRow $Row
     if ($Row.Missing) { Set-Status "$($Row.Name) isn't there any more." 'Warn'; return }
-    try { Start-Process -FilePath $Row.Path } catch { Set-Status "Windows couldn't open it: $($_.Exception.Message)" 'Bad' }
+    $ext = [IO.Path]::GetExtension($Row.Path)
+    if (-not [RingtoneMaker.Assoc]::Program($ext)) {
+        # No program is set for this kind of file (usual for .m4r, which is meant for iPhones).
+        $what = if ($ext -eq '.m4r') { "$ext files are iPhone ringtones, and Windows has no program set to open them" } else { "Windows has no program set to open $ext files" }
+        $here = Show-AppMessage "$what.`n`nPlay it here instead? (Or click Show in folder to see the file, ready to copy to your phone.)" -Title 'Open' -YesText 'Play it here' -NoText 'Show in folder'
+        if ($here) { Start-MadePlay $Row } else { Show-MadeInFolder $Row }
+        return
+    }
+    try { Start-Process -FilePath $Row.Path }
+    catch {
+        Write-AppLog "Couldn't open $($Row.Path): $($_.Exception.Message)"
+        if (Show-AppMessage "Windows couldn't open $($Row.Name).`n`n$($_.Exception.Message)`n`nPlay it here instead?" -Title 'Open' -YesText 'Play it here' -NoText 'Cancel') { Start-MadePlay $Row }
+    }
 }
 
 function Show-MadeInFolder($Row) {
@@ -2335,18 +2383,32 @@ try {
     $script:Window = $window
     $window.Title = "$script:AppName v$script:AppVersion"   # name and version, so the title bar always shows which build is running
     $area = [Windows.SystemParameters]::WorkArea
-    $window.Width  = [Math]::Min($area.Width, 1500)
-    $window.Height = [Math]::Min($area.Height, 1000)
+    $window.MinWidth  = [Math]::Min($window.MinWidth, $area.Width)    # small screens: the window may get smaller than usual
+    $window.MinHeight = [Math]::Min($window.MinHeight, $area.Height)
+    $window.Width  = [Math]::Min($area.Width, 1620)
+    $window.Height = [Math]::Min($area.Height, 1080)
     $saved = @("$($script:Settings.Window)" -split ',' | Where-Object { $_ -ne '' })
     if ($saved.Count -ge 4) {
         $l = [double]$saved[0]; $tp = [double]$saved[1]; $wd = [double]$saved[2]; $ht = [double]$saved[3]
         $vs = [Windows.SystemParameters]::VirtualScreenWidth; $vh = [Windows.SystemParameters]::VirtualScreenHeight
         $vl = [Windows.SystemParameters]::VirtualScreenLeft; $vt = [Windows.SystemParameters]::VirtualScreenTop
         if ($wd -ge $window.MinWidth -and $ht -ge $window.MinHeight -and $l -ge $vl - 50 -and $tp -ge $vt - 50 -and $l + 200 -le $vl + $vs -and $tp + 100 -le $vt + $vh) {
+            # A size saved before the window got bigger grows once to the new size, centred where it was.
+            if ([int]$script:Settings.SizeVersion -lt 2 -and ($wd -lt $window.Width -or $ht -lt $window.Height)) {
+                $l = [Math]::Max($area.Left, $l - ($window.Width - $wd) / 2); $tp = [Math]::Max($area.Top, $tp - ($window.Height - $ht) / 2)
+                $wd = [Math]::Max($wd, $window.Width); $ht = [Math]::Max($ht, $window.Height)
+                if ($l + $wd -gt $area.Right) { $l = [Math]::Max($area.Left, $area.Right - $wd) }
+                if ($tp + $ht -gt $area.Bottom) { $tp = [Math]::Max($area.Top, $area.Bottom - $ht) }
+            }
+            # Never wider or taller than the screens, and never hanging off the right or bottom.
+            $wd = [Math]::Min($wd, $vs); $ht = [Math]::Min($ht, $vh)
+            if ($l + $wd -gt $vl + $vs) { $l = $vl + $vs - $wd }
+            if ($tp + $ht -gt $vt + $vh) { $tp = $vt + $vh - $ht }
             $window.WindowStartupLocation = 'Manual'; $window.Left = $l; $window.Top = $tp; $window.Width = $wd; $window.Height = $ht
             if ($saved.Count -ge 5 -and $saved[4] -eq '1') { $window.WindowState = 'Maximized' }
         }
     }
+    $script:Settings.SizeVersion = 2
     if ($script:AppIcon) { $window.Icon = $script:AppIcon }
     $ui = @{}
     foreach ($n in 'ImgLogo', 'TxtSummary', 'BtnOpen', 'BtnSettings', 'BtnHelp', 'BtnAbout', 'TxtStatus',
@@ -2618,6 +2680,7 @@ try {
             $script:Closing = $true
             try { $script:Player.Close(); Stop-MadePlay } catch { Write-Verbose 'player' }
             if ($script:PeakJob) { $script:PeakJob.Cancel() }
+            Clear-PlayTemp
             $b = $window.RestoreBounds
             if ($b.Width -gt 0 -and $b.Height -gt 0) {
                 $script:Settings.Window = '{0},{1},{2},{3},{4}' -f [int]$b.Left, [int]$b.Top, [int]$b.Width, [int]$b.Height, $(if ($window.WindowState -eq 'Maximized') { 1 } else { 0 })

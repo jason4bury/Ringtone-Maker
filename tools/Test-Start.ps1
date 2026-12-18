@@ -54,6 +54,7 @@ function Get-TestDuration([string]$Path) {
 }
 $script:TestFails = 0
 $script:Window.Add_ContentRendered({
+        Write-AppLog ("TEST window {0:0} x {1:0} at {2:0},{3:0}, SizeVersion {4}" -f $script:Window.ActualWidth, $script:Window.ActualHeight, $script:Window.Left, $script:Window.Top, $script:Settings.SizeVersion)
         # The time helpers.
         Test-Check 'Format-Time 83.44' ((Format-Time 83.44) -eq '1:23.4') (Format-Time 83.44)
         Test-Check 'Format-Time 59.96' ((Format-Time 59.96) -eq '1:00.0') (Format-Time 59.96)
@@ -123,10 +124,14 @@ $script:Window.Add_ContentRendered({
                             $ui.RbIphone.IsChecked = $true; $ui.ChkLouder.IsChecked = $false
                             Set-Selection 31.5 52.0
                             $ui.LstMade.SelectedIndex = 0
-                            Start-MadePlay $script:MadeRows[0]
+                            $script:TestM4r = $script:MadeRows | Where-Object { $_.Path -like '*.m4r' } | Select-Object -First 1
+                            Write-AppLog "TEST program for .m4r: '$([RingtoneMaker.Assoc]::Program('.m4r'))', .mp3: '$([RingtoneMaker.Assoc]::Program('.mp3'))'"
+                            Start-MadePlay $script:TestM4r
                         }
                         29 {
-                            Test-Check 'Ringtone made plays' ([bool]$script:MadeRows[0].Playing)
+                            $pos = $script:MadePlayer.Position.TotalSeconds
+                            Test-Check 'iPhone .m4r ringtone plays' ([bool]$script:TestM4r.Playing -and $pos -gt 0.3) "position $pos, status '$($ui.TxtStatus.Text)'"
+                            Test-Check 'Played from a .m4a copy in %TEMP%' ([bool](Get-ChildItem -LiteralPath $script:PlayTemp -Filter 'ringtone-*.m4a' -ErrorAction SilentlyContinue))
                             Stop-MadePlay
                             Set-Status 'Drag the S and E marks over the part you want, then click Play selection to hear it.'
                             $script:PlayHead = 36.2; Update-PlayLine
