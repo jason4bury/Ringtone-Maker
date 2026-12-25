@@ -30,7 +30,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Ringtone Maker v<version>".
 $script:AppName     = 'Ringtone Maker'
-$script:AppVersion  = '1.00'
+$script:AppVersion  = '1.01'
 $script:Description = 'PowerShell/WPF tool for cutting any part of an MP3 into a phone ringtone or alert sound'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Ringtone-Maker'
@@ -1150,7 +1150,7 @@ Play selection plays just the part between the marks, with the fades, so you hea
 
 FADES AND VOLUME
 Fade in makes the ringtone start quietly and grow to full volume over that many seconds; Fade out makes it die away at the end. The coloured waveform shows the fades. Leave a fade at 0 to have none.
-Make it louder evens out the volume and brings quiet songs up to the level of most ringtones, so you hear it in a pocket. (You hear the difference in the saved ringtone, not in Play selection.)
+Make it louder (evens out the volume) brings quiet songs up to the level of most ringtones, so you hear it in a pocket. (You hear the difference in the saved ringtone, not in Play selection.)
 
 SAVING THE RINGTONE
 Choose iPhone (.m4r) or Android (.mp3), then click Save ringtone. The name starts as the song's title, and the folder is your ringtones folder (the Ringtones folder in your Documents unless you choose another in Settings).
@@ -1162,7 +1162,8 @@ Android: connect it to the PC with a cable, open the phone in File Explorer, and
 
 RINGTONES MADE
 Every ringtone you save is listed at the bottom. Click the play button beside one to hear it. Open opens it in the program Windows uses for that kind of file, and Show in folder shows it in File Explorer.
-Remove from list takes it off the list and leaves the file where it is. Move to Recycle Bin asks first, then moves the file to the Recycle Bin (never deletes it outright), so you can Restore it from there if you change your mind.
+Remove from list takes it off the list and leaves the file where it is. Move to Recycle Bin asks first, then moves the file to the Recycle Bin (never deletes it outright), so you can Restore it from there if you change your mind. Open ringtones folder shows your ringtones folder in File Explorer.
+Right-click a ringtone for the same choices. Open the song it came from opens that song again, so you can change the marks and make another ringtone from it. Remove from list (keep the file) is the same as Remove from list.
 
 KEYBOARD
 Space: play the selection, or stop. [ puts the start mark at the play line, ] puts the end mark there. F1: this Help. (Keys don't work while you're typing in a box; press Enter or Tab to leave it.)

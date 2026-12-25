@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.01] - 2026-12-25
+
+### Changed
+- **Help** now names every button: Make it louder (evens out the volume), Open ringtones folder, Open the song it came from and Remove from list (keep the file).
+
 ## [1.00] - 2026-12-18
 First release.
 
