@@ -30,7 +30,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Ringtone Maker v<version>".
 $script:AppName     = 'Ringtone Maker'
-$script:AppVersion  = '1.01'
+$script:AppVersion  = '1.02'
 $script:Description = 'PowerShell/WPF tool for cutting any part of an MP3 into a phone ringtone or alert sound'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Ringtone-Maker'
@@ -306,7 +306,7 @@ namespace RingtoneMaker {
             todo.Push(root);
             while (todo.Count > 0) {
                 string d = todo.Pop();
-                try { foreach (string f in Directory.GetFiles(d)) { if (IsAudio(f)) list.Add(f); } } catch (Exception) { }
+                try { foreach (string f in Directory.GetFiles(d)) { if (IsAudio(f)) list.Add(f); } } catch (Exception) { /* a folder that can't be read is skipped */ }
                 try {
                     foreach (string s in Directory.GetDirectories(d)) {
                         try {
@@ -316,7 +316,7 @@ namespace RingtoneMaker {
                         } catch (Exception) { continue; }
                         todo.Push(s);
                     }
-                } catch (Exception) { }
+                } catch (Exception) { /* a folder that can't be listed is skipped */ }
             }
             list.Sort(StringComparer.OrdinalIgnoreCase);
             return list;
@@ -390,7 +390,7 @@ namespace RingtoneMaker {
 
         public void Cancel() {
             cancelled = true;
-            try { if (proc != null && !proc.HasExited) proc.Kill(); } catch (Exception) { }
+            try { if (proc != null && !proc.HasExited) proc.Kill(); } catch (Exception) { /* best effort: it may have ended already */ }
         }
 
         private void Run(string ffmpeg) {
@@ -715,7 +715,7 @@ function Test-DarkLook {
         'Light' { return $false }
         default {
             try { return ([int](Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop).AppsUseLightTheme -eq 0) }
-            catch { return $false }
+            catch { return $false }  # no theme setting in the registry: use the light look
         }
     }
 }
