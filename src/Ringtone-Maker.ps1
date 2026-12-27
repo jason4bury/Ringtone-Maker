@@ -30,7 +30,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Ringtone Maker v<version>".
 $script:AppName     = 'Ringtone Maker'
-$script:AppVersion  = '1.02'
+$script:AppVersion  = '1.03'
 $script:Description = 'PowerShell/WPF tool for cutting any part of an MP3 into a phone ringtone or alert sound'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Ringtone-Maker'
@@ -1132,81 +1132,140 @@ function Show-About {
 #  Help
 # ---------------------------------------------------------------------------
 $script:HelpText = @'
-WHAT IT DOES
+=== Getting started
+## What it does
 Ringtone Maker cuts any part of a song into a ringtone or an alert sound for your phone. Pick a song, drag the start and end marks over the part you want, listen to it, and save it as an iPhone ringtone (.m4r) or an Android one (.mp3). The song itself is never changed.
+## Your songs
+The list on the left shows the songs in your music folder (MP3, M4A, FLAC and WAV files, in all the folders inside it). Choose the folder the first time with Choose music folder, or later in Settings.
+- Type in the box above the list to find a song by its name or its folder; Clear (or Esc) empties the box.
+- Rescan reads the folder again after you've added songs.
+- Open MP3 at the top opens a song from anywhere else. You can also drag a song file from File Explorer onto the window.
 
-YOUR SONGS
-The list on the left shows the songs in your music folder (MP3, M4A, FLAC and WAV files, in all the folders inside it). Choose the folder the first time with Choose music folder, or later in Settings. Type in the box above the list to find a song by its name or its folder; Clear (or Esc) empties the box. Rescan reads the folder again after you've added songs.
-Open MP3 at the top opens a song from anywhere else. You can also drag a song file from File Explorer onto the window.
-
-PICKING THE PART YOU WANT
+=== Cutting
+## Picking the part you want
 The song is drawn as a waveform: tall parts are loud, low parts are quiet, so you can often spot the chorus. The coloured part between the two marks is what the ringtone will be.
-Drag the Start and End marks with the mouse. Or drag across the waveform to pick a new part. Click anywhere on the waveform to move the play line there, and double-click to play from there.
-Start, End and Length show the times as minutes, seconds and tenths (such as 1:23.4). You can type a time into any of them and press Enter: typing a Length moves the End mark. The small arrow buttons move a mark a tenth of a second at a time.
-Set start [ and Set end ] put a mark where the play line is, which is the easy way to catch the right moment while you listen.
+- Drag the Start and End marks with the mouse. Or drag across the waveform to pick a new part.
+- Click anywhere on the waveform to move the play line there, and double-click to play from there.
+- Start, End and Length show the times as minutes, seconds and tenths (such as 1:23.4). You can type a time into any of them and press Enter: typing a Length moves the End mark.
+- The small arrow buttons move a mark a tenth of a second at a time.
+- Set start [ and Set end ] put a mark where the play line is, which is the easy way to catch the right moment while you listen.
+## Listening
+- Play selection plays just the part between the marks, with the fades, so you hear what the ringtone will sound like.
+- Play from start mark plays on from the start mark to the end of the song.
+- Stop stops it, and the play line stays where it stopped.
+## Fades and volume
+- Fade in makes the ringtone start quietly and grow to full volume over that many seconds; Fade out makes it die away at the end. The coloured waveform shows the fades. Leave a fade at 0 to have none.
+- Make it louder (evens out the volume) brings quiet songs up to the level of most ringtones, so you hear it in a pocket. (You hear the difference in the saved ringtone, not in Play selection.)
+## Keyboard
+- Space: play the selection, or stop.
+- [ puts the start mark at the play line, ] puts the end mark there.
+- F1: this Help.
+(Keys don't work while you're typing in a box; press Enter or Tab to leave it.)
 
-LISTENING
-Play selection plays just the part between the marks, with the fades, so you hear what the ringtone will sound like. Play from start mark plays on from the start mark to the end of the song. Stop stops it, and the play line stays where it stopped.
-
-FADES AND VOLUME
-Fade in makes the ringtone start quietly and grow to full volume over that many seconds; Fade out makes it die away at the end. The coloured waveform shows the fades. Leave a fade at 0 to have none.
-Make it louder (evens out the volume) brings quiet songs up to the level of most ringtones, so you hear it in a pocket. (You hear the difference in the saved ringtone, not in Play selection.)
-
-SAVING THE RINGTONE
+=== Saving
+## Saving the ringtone
 Choose iPhone (.m4r) or Android (.mp3), then click Save ringtone. The name starts as the song's title, and the folder is your ringtones folder (the Ringtones folder in your Documents unless you choose another in Settings).
-iPhones only use ringtones up to 40 seconds long. If the part you picked is longer, Ringtone Maker says so and offers to make it 40 seconds from the start mark. Android phones take any length, but 30 seconds or less suits most of them. Alert and message sounds are best kept to a few seconds.
+- iPhones only use ringtones up to 40 seconds long. If the part you picked is longer, Ringtone Maker says so and offers to make it 40 seconds from the start mark.
+- Android phones take any length, but 30 seconds or less suits most of them.
+- Alert and message sounds are best kept to a few seconds.
+## Putting it on your phone
+- iPhone: connect it to the PC, open Apple's Apple Devices app (or iTunes), and drag the .m4r file onto your iPhone in the list on the left. It then shows in Settings, Sounds and Haptics, Ringtone on the phone.
+- Android: connect it to the PC with a cable, open the phone in File Explorer, and copy the .mp3 into its Ringtones folder (or Notifications for alert sounds). Then choose it in the phone's Settings, Sound.
+## Ringtones made
+Every ringtone you save is listed at the bottom.
+- Click the play button beside one to hear it.
+- Open opens it in the program Windows uses for that kind of file, and Show in folder shows it in File Explorer.
+- Remove from list takes it off the list and leaves the file where it is.
+- Move to Recycle Bin asks first, then moves the file to the Recycle Bin (never deletes it outright), so you can Restore it from there if you change your mind.
+- Open ringtones folder shows your ringtones folder in File Explorer.
+- Right-click a ringtone for the same choices. Open the song it came from opens that song again, so you can change the marks and make another ringtone from it. Remove from list (keep the file) is the same as Remove from list.
 
-PUTTING IT ON YOUR PHONE
-iPhone: connect it to the PC, open Apple's Apple Devices app (or iTunes), and drag the .m4r file onto your iPhone in the list on the left. It then shows in Settings, Sounds and Haptics, Ringtone on the phone.
-Android: connect it to the PC with a cable, open the phone in File Explorer, and copy the .mp3 into its Ringtones folder (or Notifications for alert sounds). Then choose it in the phone's Settings, Sound.
-
-RINGTONES MADE
-Every ringtone you save is listed at the bottom. Click the play button beside one to hear it. Open opens it in the program Windows uses for that kind of file, and Show in folder shows it in File Explorer.
-Remove from list takes it off the list and leaves the file where it is. Move to Recycle Bin asks first, then moves the file to the Recycle Bin (never deletes it outright), so you can Restore it from there if you change your mind. Open ringtones folder shows your ringtones folder in File Explorer.
-Right-click a ringtone for the same choices. Open the song it came from opens that song again, so you can change the marks and make another ringtone from it. Remove from list (keep the file) is the same as Remove from list.
-
-KEYBOARD
-Space: play the selection, or stop. [ puts the start mark at the play line, ] puts the end mark there. F1: this Help. (Keys don't work while you're typing in a box; press Enter or Tab to leave it.)
-
-FFMPEG
+=== More
+## FFmpeg
 Ringtone Maker uses FFmpeg, a free program, to read songs and to make ringtones. If it isn't on your PC, a bar at the top says so: Install FFmpeg opens a window that installs it with winget (Windows' own app installer), which takes a minute or two. When that window says it has finished, close it and click Look again.
-
-SETTINGS
-Settings has your music folder, your ringtones folder (Browse picks one; Open shows it; Clear goes back to the one it started with), whether FFmpeg was found, and the look: Light, Dark or the same as Windows (the start setting), used from the next start. Settings stays open after Save; Close shuts it.
-
-WHERE YOUR SETTINGS ARE KEPT
+## Settings
+- Your music folder, and your ringtones folder (Browse picks one; Open shows it; Clear goes back to the one it started with).
+- Whether FFmpeg was found.
+- The look: Light, Dark or the same as Windows (the start setting), used from the next start.
+- Settings stays open after Save; Close shuts it.
+## Where your settings are kept
 Your settings and the list of ringtones you've made are kept on this PC in %APPDATA%\Ringtone Maker (settings.json and ringtones.json). The remembered song list is in %LOCALAPPDATA%\Ringtone Maker. About shows the full paths. Ringtone Maker doesn't use the internet: everything happens on your PC.
 '@
 
 function Show-Help {
+    <# Help, one page per topic (buttons along the top). -Topic opens a page, such as More. #>
+    param([string]$Topic = 'Getting started', $Owner = $script:Window)
     $x = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="880" Height="820" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        FontFamily="Segoe UI" FontSize="13.5" Background="{Card}" Foreground="{Ink}">
+        Width="1100" Height="880" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="14.5" Background="{Card}" Foreground="{Ink}">
   <Window.Resources>
 STYLES
   </Window.Resources>
-  <DockPanel Margin="22,18,22,16">
+  <DockPanel Margin="24,18,24,16">
+    <WrapPanel x:Name="HelpTabs" DockPanel.Dock="Top" Margin="0,0,0,14"/>
     <Button x:Name="HelpClose" DockPanel.Dock="Bottom" Content="Close" HorizontalAlignment="Right" MinWidth="80" Margin="0,14,0,0" IsCancel="True" IsDefault="True"/>
-    <ScrollViewer x:Name="HelpScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HelpHost" Margin="0,0,10,0"/></ScrollViewer>
+    <Border BorderBrush="{Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+      <ScrollViewer x:Name="HelpScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HelpHost" Margin="0,0,14,0" MaxWidth="880" HorizontalAlignment="Left"/></ScrollViewer>
+    </Border>
   </DockPanel>
 </Window>
 '@
-    $w = New-XamlWindow $x $script:Window
+    $w = New-XamlWindow $x $Owner
     $w.Title = "$script:AppName Help"
-    $hostPanel = $w.FindName('HelpHost')
-    $tb = $null
+    $pages = [ordered]@{}
+    $name = ''
     foreach ($line in ($script:HelpText -split "`r?`n")) {
-        $isHead = $line -cmatch '^[A-Z][A-Z0-9 ,:?'']+$'
-        if ($isHead -or -not $tb) {
-            $tb = New-Object Windows.Controls.TextBlock
-            $tb.TextWrapping = 'Wrap'; $tb.LineHeight = 21; $tb.Margin = '0,0,0,6'
-            [void]$hostPanel.Children.Add($tb)
-        } elseif ($tb.Inlines.Count) { $tb.Inlines.Add((New-Object Windows.Documents.LineBreak)) }
-        $run = New-Object Windows.Documents.Run $line
-        if ($isHead) { $run.FontWeight = 'SemiBold'; $run.Foreground = Get-Brush 'Accent' }
-        $tb.Inlines.Add($run)
+        if ($line -match '^=== (.+)$') { $name = $Matches[1]; $pages[$name] = New-Object System.Collections.Generic.List[string]; continue }
+        if ($name) { $pages[$name].Add($line) }
     }
+    $state = @{ Window = $w; Pages = $pages; Host = $w.FindName('HelpHost'); Scroll = $w.FindName('HelpScroll'); Tabs = $w.FindName('HelpTabs'); Buttons = @{} }
+    $state.Show = {
+        param($st, [string]$Page)
+        $hostPanel = $st.Host
+        $hostPanel.Children.Clear()
+        foreach ($k in $st.Buttons.Keys) {
+            $b = $st.Buttons[$k]
+            if ($k -eq $Page) { $b.Style = $st.Window.FindResource('Accent') } else { $b.ClearValue([Windows.FrameworkElement]::StyleProperty) }
+        }
+        $title = New-Object Windows.Controls.TextBlock
+        $title.Text = $Page; $title.FontSize = 22; $title.FontWeight = 'SemiBold'; $title.Margin = '0,0,0,4'
+        [void]$hostPanel.Children.Add($title)
+        foreach ($line in $st.Pages[$Page]) {
+            if (-not $line.Trim()) { continue }
+            $tb = New-Object Windows.Controls.TextBlock
+            $tb.TextWrapping = 'Wrap'; $tb.LineHeight = 22
+            if ($line -match '^## (.+)$') {
+                $tb.Text = $Matches[1]; $tb.FontWeight = 'SemiBold'; $tb.FontSize = 16; $tb.Foreground = Get-Brush 'Accent'; $tb.Margin = '0,16,0,6'
+                [void]$hostPanel.Children.Add($tb); continue
+            }
+            $mark = ''
+            if ($line -match '^(\d+)\. (.+)$') { $mark = "$($Matches[1])."; $line = $Matches[2] }
+            elseif ($line -match '^- (.+)$') { $mark = [string][char]0x2022; $line = $Matches[1] }
+            if ($mark) {
+                $row = New-Object Windows.Controls.DockPanel
+                $row.Margin = '6,2,0,4'
+                $m = New-Object Windows.Controls.TextBlock
+                $m.Text = $mark; $m.Width = 26; $m.Foreground = Get-Brush 'Accent'; $m.FontWeight = 'SemiBold'; $m.LineHeight = 22
+                [Windows.Controls.DockPanel]::SetDock($m, 'Left')
+                $tb.Text = $line
+                [void]$row.Children.Add($m); [void]$row.Children.Add($tb)
+                [void]$hostPanel.Children.Add($row); continue
+            }
+            $tb.Text = $line; $tb.Margin = '0,0,0,6'
+            [void]$hostPanel.Children.Add($tb)
+        }
+        $st.Scroll.ScrollToTop()
+    }
+    foreach ($p in $pages.Keys) {
+        $b = New-Object Windows.Controls.Button
+        $b.Content = $p; $b.Margin = '0,0,8,8'; $b.MinWidth = 90; $b.Tag = @{ St = $state; Page = $p }
+        $b.Add_Click({ & $this.Tag.St.Show $this.Tag.St $this.Tag.Page })
+        $state.Buttons[$p] = $b
+        [void]$state.Tabs.Children.Add($b)
+    }
+    if (-not $pages.Contains($Topic)) { $Topic = @($pages.Keys)[0] }
+    & $state.Show $state $Topic
     $w.FindName('HelpClose').Add_Click({ [Windows.Window]::GetWindow($this).Close() })
     [void]$w.ShowDialog()
 }
